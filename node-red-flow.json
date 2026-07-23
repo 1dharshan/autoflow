@@ -1,0 +1,137 @@
+[
+  {
+    "id": "tab_platform",
+    "type": "tab",
+    "label": "AI Automation Platform",
+    "disabled": false,
+    "info": "Visual canvas: drag-and-drop triggers pipe payloads to the local FastAPI webhook backend, where GLM-5.2 routes them into executable actions."
+  },
+  {
+    "id": "group_triggers",
+    "type": "group",
+    "name": "Trigger Sources",
+    "style": { "label": true, "color": "#3f93ff" },
+    "nodes": ["httpin_github", "httpin_generic", "inject_manual"],
+    "x": 54,
+    "y": 39,
+    "w": 412,
+    "h": 262
+  },
+  {
+    "id": "group_backend",
+    "type": "group",
+    "name": "FastAPI Backend (GLM-5.2 routing)",
+    "style": { "label": true, "color": "#7fbf7f" },
+    "nodes": ["func_build_payload", "httpreq_webhook", "debug_response"],
+    "x": 554,
+    "y": 39,
+    "w": 452,
+    "h": 262
+  },
+  {
+    "id": "httpin_github",
+    "type": "http in",
+    "z": "tab_platform",
+    "g": "group_triggers",
+    "name": "GitHub Webhook Trigger",
+    "url": "/trigger/github",
+    "method": "post",
+    "swaggerDoc": "",
+    "x": 170,
+    "y": 80,
+    "wires": [["func_build_payload"]]
+  },
+  {
+    "id": "httpin_generic",
+    "type": "http in",
+    "z": "tab_platform",
+    "g": "group_triggers",
+    "name": "Any-App Webhook Trigger",
+    "url": "/trigger/:source",
+    "method": "post",
+    "swaggerDoc": "",
+    "x": 170,
+    "y": 140,
+    "wires": [["func_build_payload"]]
+  },
+  {
+    "id": "inject_manual",
+    "type": "inject",
+    "z": "tab_platform",
+    "g": "group_triggers",
+    "name": "Manual Test Payload",
+    "props": [
+      {
+        "p": "payload",
+        "v": "{\"event\":\"test\",\"message\":\"manual trigger from Node-RED\"}",
+        "vt": "json"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "x": 170,
+    "y": 200,
+    "wires": [["func_build_payload"]]
+  },
+  {
+    "id": "func_build_payload",
+    "type": "function",
+    "z": "tab_platform",
+    "g": "group_backend",
+    "name": "Format payload",
+    "func": "// Merge Node-RED trigger data into a clean payload for the FastAPI webhook.\n// msg.payload already contains the incoming webhook body.\nconst trigger = msg.req && msg.req.params ? msg.req.params.source : 'github';\nmsg.trigger_name = trigger;\nmsg.method = 'POST';\nmsg.headers = { 'content-type': 'application/json' };\n// IMPORTANT: replace with your own backend host if you changed PORT in .env.\nmsg.url = 'http://localhost:8000/api/v1/webhook/' + trigger;\nnode.status({ fill: 'blue', shape: 'dot', text: 'forwarding → ' + trigger });\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "x": 670,
+    "y": 120,
+    "wires": [["httpreq_webhook"]]
+  },
+  {
+    "id": "httpreq_webhook",
+    "type": "http request",
+    "z": "tab_platform",
+    "g": "group_backend",
+    "name": "POST → FastAPI webhook",
+    "method": "use",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": [],
+    "x": 690,
+    "y": 180,
+    "wires": [["debug_response"]]
+  },
+  {
+    "id": "debug_response",
+    "type": "debug",
+    "z": "tab_platform",
+    "g": "group_backend",
+    "name": "202 Accepted ack",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": true,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 900,
+    "y": 180,
+    "wires": []
+  },
+  {
+    "id": "comment_arch",
+    "type": "comment",
+    "z": "tab_platform",
+    "name": "Flow: Trigger → FastAPI /api/v1/webhook/{trigger} → GLM-5.2 router → executor nodes (shell / HTTP POST / ledger). The backend returns HTTP 202 immediately and processes async.",
+    "info": "",
+    "x": 400,
+    "y": 20,
+    "wires": []
+  }
+]

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Automation Platform Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="logo-icon">AI</span>
+                <div class="brand-text">
+                    <h1>AutoFlow</h1>
+                    <span class="badge badge-primary">Self-Hosted</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" data-target="dashboard"><span class="icon">01</span> Dashboard</button>
+                <button class="nav-btn" data-target="workflows"><span class="icon">02</span> Workflows</button>
+                <button class="nav-btn" data-target="sandbox"><span class="icon">03</span> Webhook Sandbox</button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="settings-brief">
+                    <div class="setting-item">
+                        <span class="label">Brain Model</span>
+                        <span class="value" id="brief-model">glm-5.2</span>
+                    </div>
+                    <div class="setting-item">
+                        <span class="label">Shell Access</span>
+                        <span class="value" id="brief-shell">disabled</span>
+                    </div>
+                </div>
+                <button class="btn btn-danger btn-block" id="btn-clear-logs-sidebar">Clear History</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="app-header">
+                <div class="header-title">
+                    <h2>Automation System Ledger</h2>
+                    <p class="subtitle">Monitor executions, build starter workflows, and test AI-routed webhooks.</p>
+                </div>
+                <div class="header-actions">
+                    <div class="connection-status">
+                        <span class="status-indicator online"></span>
+                        <span class="status-text">Connected</span>
+                    </div>
+                    <div class="auto-refresh">
+                        <label class="switch">
+                            <input type="checkbox" id="chk-auto-refresh" checked>
+                            <span class="slider round"></span>
+                        </label>
+                        <span class="refresh-label">Auto-refresh</span>
+                    </div>
+                    <button class="btn btn-secondary btn-icon" id="btn-manual-refresh" title="Refresh now">Refresh</button>
+                </div>
+            </header>
+
+            <div class="views-container">
+                <section class="view-section active" id="view-dashboard">
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-header"><span class="metric-icon">RUN</span><span class="metric-label">Total Runs</span></div>
+                            <div class="metric-value" id="metric-total-runs">0</div>
+                            <div class="metric-desc">Runs processed in database</div>
+                        </div>
+                        <div class="metric-card success">
+                            <div class="metric-header"><span class="metric-icon">OK</span><span class="metric-label">Success Rate</span></div>
+                            <div class="metric-value" id="metric-success-rate">0%</div>
+                            <div class="metric-desc">Percentage of successful tasks</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-header"><span class="metric-icon">MS</span><span class="metric-label">Avg Duration</span></div>
+                            <div class="metric-value" id="metric-avg-time">0 ms</div>
+                            <div class="metric-desc">Mean workflow processing time</div>
+                        </div>
+                        <div class="metric-card primary">
+                            <div class="metric-header"><span class="metric-icon">AI</span><span class="metric-label">Active Brain</span></div>
+                            <div class="metric-value" id="metric-brain">GLM-5.2</div>
+                            <div class="metric-desc" id="metric-brain-url">Local database ready</div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3>Transaction Logs</h3>
+                            <div class="panel-controls">
+                                <input type="text" id="input-search-workflow" placeholder="Filter by workflow name...">
+                                <select id="select-filter-status">
+                                    <option value="all">All Statuses</option>
+                                    <option value="Success">Success</option>
+                                    <option value="Failed">Failed</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table class="ledger-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Workflow Name</th>
+                                        <th>Timestamp (UTC)</th>
+                                        <th>Status</th>
+                                        <th>Duration</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactions-list-tbody">
+                                    <tr><td colspan="6" class="table-empty">Loading transaction logs...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="view-section" id="view-workflows">
+                    <div class="workflow-layout">
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h3>Visual Workflow Builder</h3>
+                                <div class="panel-controls">
+                                    <button class="btn btn-secondary" id="btn-reset-canvas" type="button">Reset</button>
+                                    <button class="btn btn-primary" id="btn-load-workflows" type="button">Refresh Saved</button>
+                                </div>
+                            </div>
+                            <div class="builder-shell">
+                                <div class="node-palette">
+                                    <button class="node-palette-btn" data-node-type="manual_trigger">Manual Trigger</button>
+                                    <button class="node-palette-btn" data-node-type="webhook">Webhook</button>
+                                    <button class="node-palette-btn" data-node-type="set">Set Fields</button>
+                                    <button class="node-palette-btn" data-node-type="if">If</button>
+                                    <button class="node-palette-btn" data-node-type="http_post">HTTP POST</button>
+                                    <button class="node-palette-btn" data-node-type="append_ledger">Append Ledger</button>
+                                    <button class="node-palette-btn" data-node-type="slack">Slack</button>
+                                    <button class="node-palette-btn" data-node-type="telegram">Telegram</button>
+                                    <button class="node-palette-btn" data-node-type="google_sheets">Google Sheets</button>
+                                </div>
+                                <div class="canvas-wrap">
+                                    <svg class="workflow-lines" id="workflow-lines"></svg>
+                                    <div class="workflow-canvas" id="workflow-canvas"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-header"><h3>Workflow Details</h3></div>
+                            <div class="panel-body">
+                                <div class="ai-builder-box">
+                                    <div class="form-group">
+                                        <label for="workflow-ai-prompt">Generate From Prompt</label>
+                                        <textarea id="workflow-ai-prompt" rows="4" placeholder="Example: When a critical error arrives, send it to Slack and save it to the ledger."></textarea>
+                                    </div>
+                                    <button class="btn btn-secondary btn-block" id="btn-generate-workflow" type="button">Generate Workflow</button>
+                                    <div class="ai-builder-status" id="workflow-ai-status"></div>
+                                </div>
+                                <div class="templates-box">
+                                    <div class="templates-header">
+                                        <h4>Templates</h4>
+                                        <button class="btn-text-link" id="btn-load-templates" type="button">Refresh</button>
+                                    </div>
+                                    <div class="template-list" id="template-list">
+                                        <div class="connection-empty">Loading templates...</div>
+                                    </div>
+                                </div>
+                                <form id="form-workflow-create">
+                                    <div class="form-group">
+                                        <label for="workflow-name">Workflow Name</label>
+                                        <input type="text" id="workflow-name" required value="starter-local-ledger">
+                                    </div>
+                                    <div class="selected-node-panel" id="selected-node-panel">
+                                        <div class="selected-node-empty">Select a node to edit its settings.</div>
+                                        <div class="selected-node-fields" id="selected-node-fields">
+                                            <div class="form-group">
+                                                <label for="node-label">Node Label</label>
+                                                <input type="text" id="node-label">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="node-params">Node Params JSON</label>
+                                                <textarea id="node-params" rows="7"></textarea>
+                                            </div>
+                                            <button class="btn btn-secondary btn-block" id="btn-apply-node" type="button">Apply Node Settings</button>
+                                        </div>
+                                    </div>
+                                    <div class="selected-node-panel has-selection">
+                                        <div class="form-group">
+                                            <label for="connection-source">Connection Source</label>
+                                            <select id="connection-source"></select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="connection-target">Connection Target</label>
+                                            <select id="connection-target"></select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="connection-branch">Branch Label</label>
+                                            <select id="connection-branch">
+                                                <option value="">Default</option>
+                                                <option value="true">True</option>
+                                                <option value="false">False</option>
+                                            </select>
+                                        </div>
+                                        <div class="connection-actions">
+                                            <button class="btn btn-secondary" id="btn-add-connection" type="button">Connect</button>
+                                            <button class="btn btn-danger" id="btn-delete-node" type="button">Delete Node</button>
+                                        </div>
+                                        <div class="connection-list" id="connection-list"></div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="workflow-json">Generated Graph JSON</label>
+                                        <textarea id="workflow-json" rows="9" required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-block">Save Workflow</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header"><h3>Saved Workflows</h3></div>
+                        <div class="table-container">
+                            <table class="ledger-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Nodes</th>
+                                        <th>Created</th>
+                                        <th>Run</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="workflows-list-tbody">
+                                    <tr><td colspan="5" class="table-empty">Loading workflows...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="view-section" id="view-sandbox">
+                    <div class="sandbox-layout">
+                        <div class="panel sandbox-form-panel">
+                            <div class="panel-header"><h3>Trigger Webhook Sandbox</h3></div>
+                            <div class="panel-body">
+                                <p class="panel-intro-text">Simulate an external request to verify AI intent parsing and execution flows.</p>
+                                <form id="form-sandbox-trigger">
+                                    <div class="form-group">
+                                        <label for="sandbox-workflow-name">Workflow Trigger Name</label>
+                                        <input type="text" id="sandbox-workflow-name" placeholder="github-push" required value="sandbox-trigger">
+                                        <span class="help-block">This maps to /api/v1/webhook/{trigger_name}</span>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="sandbox-payload">JSON Payload Body</label>
+                                        <div class="editor-header">
+                                            <span>JSON Payload Editor</span>
+                                            <button type="button" class="btn-text-link" id="btn-load-preset">Load Sample Preset</button>
+                                        </div>
+                                        <textarea id="sandbox-payload" rows="12" required>{
+  "event": "push",
+  "repository": "acme-api",
+  "commit": {
+    "id": "e2f1839c",
+    "message": "Update database migration scripts",
+    "author": "dev-user@acme.com"
+  },
+  "branch": "main"
+}</textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-block" id="btn-trigger-submit">Dispatch Webhook Payload</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="panel sandbox-presets-panel">
+                            <div class="panel-header"><h3>Sample Payload Presets</h3></div>
+                            <div class="presets-list">
+                                <div class="preset-card" data-preset="deploy">
+                                    <h4>Application Deployment Push</h4>
+                                    <p>Simulates a deployment push that can trigger action steps.</p>
+                                </div>
+                                <div class="preset-card" data-preset="failed_alert">
+                                    <h4>High Severity Error Notification</h4>
+                                    <p>Tests notification-style routing for alerts.</p>
+                                </div>
+                                <div class="preset-card" data-preset="unknown">
+                                    <h4>Ambiguous or Empty Payload</h4>
+                                    <p>Tests graceful fallback when no intent is found.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <aside class="detail-drawer" id="transaction-detail-drawer">
+            <div class="drawer-header">
+                <h3>Execution Details</h3>
+                <button class="btn-close-drawer" id="btn-close-drawer">x</button>
+            </div>
+            <div class="drawer-content" id="drawer-details-content"></div>
+        </aside>
+    </div>
+
+    <div class="modal-overlay" id="confirm-modal-overlay">
+        <div class="modal-card">
+            <h3>Confirm Action</h3>
+            <p>Are you sure you want to clear all transaction logs? This action is permanent and cannot be undone.</p>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="btn-confirm-cancel">Cancel</button>
+                <button class="btn btn-danger" id="btn-confirm-delete">Clear Logs</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

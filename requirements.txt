@@ -1,0 +1,29 @@
+# ============================================================
+# AI Automation Platform — pinned production dependencies
+# Install with:  pip install -r requirements.txt
+# Tested on Python 3.11.
+# ============================================================
+
+# --- Web framework & ASGI server ---
+fastapi==0.133.1
+uvicorn[standard]==0.41.0
+
+# --- Async database (SQLAlchemy 2.0 + async SQLite driver) ---
+SQLAlchemy==2.0.51
+aiosqlite==0.22.1
+
+# --- Data validation ---
+pydantic==2.13.4
+
+# --- AI brain: OpenAI-compatible client (points at ZCode/GLM-5.2 proxy) ---
+openai==2.24.0
+
+# --- HTTP node (outbound POST) + test client ---
+httpx==0.28.1
+
+# --- .env loading (convenience for local dev; optional at runtime) ---
+python-dotenv==1.2.2
+
+# --- Test suite ---
+pytest==9.1.1
+pytest-asyncio==1.4.0
